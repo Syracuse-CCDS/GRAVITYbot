@@ -9,7 +9,7 @@ Purpose:
     Purpose:
         Prompt templates for GRAVITYbot LLM summarization tasks.
 
-        - talk_prompt(): Summarizes Zooniverse Talk forum discussions for the LIGO science team
+        - talk_prompt(): Summarizes Zooniverse Talk forum discussions for the LIGO science team (v2)
         - alog_prompt(): picks the aLOG prompt set by GRAVITYBOT_ALOG_PROMPT
         - alog_prompt_interface(): written for what volunteers see in the Gravity Spy interface (default)
         - alog_prompt_volunteer(): the first volunteer-first prompt
@@ -85,11 +85,11 @@ def _load_glossary():
 
 def talk_prompt(all_data, prior_data, current_data, current_start):
     """
-    Constructs prompts for the Talk forum summary for the LIGO science team.
+    Constructs prompts for the Talk forum summary for the LIGO science team (v2).
 
     Args:
         all_data (pandas.DataFrame): every Talk comment (from talk_history.prepare), used for the
-            tag history.
+            tag history and the subject upload estimates.
         prior_data (pandas.DataFrame): comments from the prior week.
         current_data (pandas.DataFrame): comments from the current week.
         current_start (pandas.Timestamp): start of the current week (UTC).
@@ -99,11 +99,14 @@ def talk_prompt(all_data, prior_data, current_data, current_start):
     """
     import talk_history as th
 
+    week_end = current_data.timestamp.max() + pd.Timedelta(seconds=1) if not current_data.empty else current_start
+    lookup = th.upload_dates(all_data, week_end)
     labels = {}                          # the same volunteer gets the same label in both weeks
     user_prompt = render("talk_user.md", data_delimiter=DATA_DELIMITER,
-                         tag_history=th.tag_history(all_data, current_data, current_start),
-                         prior_data=th.format_comments(prior_data, labels),
-                         current_data=th.format_comments(current_data, labels))
+                         tag_history=th.tag_history(all_data, current_data, current_start, lookup),
+                         latest_upload=th.latest_upload(current_data, lookup),
+                         prior_data=th.format_comments(prior_data, lookup, labels),
+                         current_data=th.format_comments(current_data, lookup, labels))
     sys_prompt = render("talk_system.md", data_delimiter=DATA_DELIMITER,
                         return_gap_days=str(th.RETURN_GAP_DAYS),
                         glitch_classes=GLITCH_CLASSES_PATH.read_text(encoding="utf-8").strip())
