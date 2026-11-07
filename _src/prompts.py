@@ -9,7 +9,7 @@ Purpose:
     Purpose:
         Prompt templates for GRAVITYbot LLM summarization tasks.
 
-        - talk_prompt(): Summarizes Zooniverse Talk forum discussions for the LIGO science team (v3)
+        - talk_prompt(): Summarizes Zooniverse Talk forum discussions for the LIGO science team (v4)
         - alog_prompt(): picks the aLOG prompt set by GRAVITYBOT_ALOG_PROMPT
         - alog_prompt_interface(): written for what volunteers see in the Gravity Spy interface (default)
         - alog_prompt_volunteer(): the first volunteer-first prompt
@@ -85,7 +85,7 @@ def _load_glossary():
 
 def talk_prompt(all_data, prior_data, current_data, current_start):
     """
-    Constructs prompts for the Talk forum summary for the LIGO science team (v3).
+    Constructs prompts for the Talk forum summary for the LIGO science team (v4).
 
     Args:
         all_data (pandas.DataFrame): every Talk comment (from talk_history.prepare), used for the

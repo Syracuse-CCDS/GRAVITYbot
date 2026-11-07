@@ -10,7 +10,7 @@ Each prompt has two parts:
 | `alog_interface_system.md`, `alog_interface_user.md` | aLOG summary, interface prompt (the default) |
 | `alog_volunteer_system.md`, `alog_volunteer_user.md` | aLOG summary, first volunteer prompt |
 | `alog_legacy_system.md`, `alog_legacy_user.md` | aLOG summary, original prompt |
-| `talk_system.md`, `talk_user.md` | Talk forum summary for the science team (v3) |
+| `talk_system.md`, `talk_user.md` | Talk forum summary for the science team (v4) |
 
 `GRAVITYBOT_ALOG_PROMPT` in the `.env` file picks the aLOG prompt: `interface`, `volunteer` or `legacy`.
 

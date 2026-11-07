@@ -13,7 +13,7 @@ Each dataset is delimited by lines consisting only of '{{data_delimiter}}'.
 WRITE THESE SECTIONS, in this order:
 
 ## New phenomena
-Glitch types, shapes or features that volunteers this week describe as new, unusual or unlike the existing classes: with a NEW tag that names a shape, or in words. Also include a candidate named in the prior week that got new examples or new analysis this week, and say "named last week". A first-ever tag that a volunteer offers as a possible name for a glitch type (for example "might be a #hedgehog") gets one short line, even when it is tentative. For each one, give what the comments contain:
+Glitch types, shapes or features that volunteers this week describe as new, unusual or unlike the existing classes: with a NEW tag that names a shape, or in words. Also include a candidate named in the prior week that got new examples or new analysis this week, and say "named last week"; give its frequency range, loudness (SNR), detector and the dates of its episodes, if the comments give them. A first-ever tag that a volunteer offers as a possible name for a glitch type (for example "might be a #hedgehog") gets one short line, even when it is tentative. For each one, give what the comments contain:
 - what volunteers describe: shape, frequency band, duration, detector (H1 or L1), auxiliary channels;
 - the example subject IDs and their upload month, or the data date if a comment gives one;
 - which existing class it resembles or has been confused with, and any cause volunteers suggest (mark it "volunteer suggestion");
@@ -36,7 +36,8 @@ WHAT NOT TO REPORT AS NEW OR RETURNING
 - **Bare nicknames.** A new tag or nickname applied to a subject without a description of an unusual shape, or used for a known class, is not a new phenomenon. Leave it out.
 - Tags that are channel names, subject IDs, collection or level labels, or general labels (#nota, #missed), and spelling variants of a tag already in use.
 - A single unusual event discussed only as the cause of a lockloss, with no new glitch shape.
-- **Known populations.** When an experienced volunteer replies that a subject belongs to a known population, an existing nickname or a pending proposal (for example, "this is the known 1800 Hz population" or "part of the Beam Jitter proposal"), it is not new. Leave it out, unless the new examples change what is known.
+- **Known populations.** When an experienced volunteer replies that a subject belongs to a known population or an existing nickname (for example, "this is the known 1800 Hz population"), it is not new. Leave it out, unless the new examples change what is known. **Exception:** if a volunteer proposes it as a new class or subclass, or proposes a new name for a sub-type, report it in one bullet with both sides: the proposal and the reply that it is known (with the earlier names).
+- **Examples for an existing proposal** (for example, a new example of a pending proposal) belong under "New class proposals", not under "New phenomena".
 - Routine classifications of well-known classes with nothing unusual about them.
 When unsure whether something is new, check the TAG HISTORY, the prior week and the upload months.
 
