@@ -88,8 +88,19 @@ class TestPromptTemplates:
         """No {{name}} placeholder is left in any built prompt."""
         import prompts
 
+        import talk_history
+
         df = pd.DataFrame({'comment': ['test']})
-        built = [prompts.talk_prompt(df, df)]
+        talk = talk_history.prepare(pd.DataFrame({
+            'board_id': [1, 1], 'board_title': ['Notes', 'Notes'], 'discussion_id': [2, 3],
+            'discussion_title': ['Subject 90000001', 'Subject 90000002'], 'comment_id': [10, 11],
+            'comment_body': ['Old #blip', 'New #wiggle on subject 90000002'], 'comment_user_id': [5, 6],
+            'comment_created_at': ['2024-01-01T00:00:00Z', '2025-06-03T00:00:00Z'],
+        }))
+        start = pd.Timestamp('2025-06-01', tz='UTC')
+        current = talk[talk.timestamp >= start]
+        built = [prompts.talk_prompt(talk, talk[talk.timestamp < start], current, start)]
+        assert '#wiggle' in built[0][0] and 'NEW' in built[0][0]
         for name in ('interface', 'volunteer', 'legacy'):
             built.append(getattr(prompts, f'alog_prompt_{name}')(df, df, 'LHO'))
         for user_prompt, sys_prompt in built:

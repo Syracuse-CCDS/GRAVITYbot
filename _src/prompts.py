@@ -9,7 +9,7 @@ Purpose:
     Purpose:
         Prompt templates for GRAVITYbot LLM summarization tasks.
 
-        - talk_prompt(): Summarizes Zooniverse Talk forum discussions for LIGO scientists
+        - talk_prompt(): Summarizes Zooniverse Talk forum discussions for the LIGO science team
         - alog_prompt(): picks the aLOG prompt set by GRAVITYBOT_ALOG_PROMPT
         - alog_prompt_interface(): written for what volunteers see in the Gravity Spy interface (default)
         - alog_prompt_volunteer(): the first volunteer-first prompt
@@ -83,27 +83,31 @@ def _load_glossary():
     return GLOSSARY_PATH.read_text(encoding="utf-8").strip()
 
 
-def talk_prompt(prior_data, current_data):
+def talk_prompt(all_data, prior_data, current_data, current_start):
     """
-    Constructs prompts for summarizing Zooniverse Talk forum discussions.
+    Constructs prompts for the Talk forum summary for the LIGO science team.
 
     Args:
-        prior_data (pandas.DataFrame): Talk data from the prior week.
-        current_data (pandas.DataFrame): Talk data from the current week.
+        all_data (pandas.DataFrame): every Talk comment (from talk_history.prepare), used for the
+            tag history.
+        prior_data (pandas.DataFrame): comments from the prior week.
+        current_data (pandas.DataFrame): comments from the current week.
+        current_start (pandas.Timestamp): start of the current week (UTC).
 
     Returns:
         tuple: (user_prompt, sys_prompt) for the LLM.
     """
+    import talk_history as th
+
+    labels = {}                          # the same volunteer gets the same label in both weeks
     user_prompt = render("talk_user.md", data_delimiter=DATA_DELIMITER,
-                         prior_data=format_data(prior_data), current_data=format_data(current_data))
-    sys_prompt = render("talk_system.md", data_delimiter=DATA_DELIMITER)
+                         tag_history=th.tag_history(all_data, current_data, current_start),
+                         prior_data=th.format_comments(prior_data, labels),
+                         current_data=th.format_comments(current_data, labels))
+    sys_prompt = render("talk_system.md", data_delimiter=DATA_DELIMITER,
+                        return_gap_days=str(th.RETURN_GAP_DAYS),
+                        glitch_classes=GLITCH_CLASSES_PATH.read_text(encoding="utf-8").strip())
     return user_prompt, sys_prompt
-
-
-# Legacy alias for backward compatibility
-def ligo_prompt(talk_dat0, talk_dat1):
-    """Deprecated: Use talk_prompt() instead."""
-    return talk_prompt(talk_dat0, talk_dat1)
 
 
 def alog_prompt_legacy(prior_data, current_data, lab):

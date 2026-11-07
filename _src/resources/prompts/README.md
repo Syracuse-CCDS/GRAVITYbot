@@ -10,7 +10,7 @@ Each prompt has two parts:
 | `alog_interface_system.md`, `alog_interface_user.md` | aLOG summary, interface prompt (the default) |
 | `alog_volunteer_system.md`, `alog_volunteer_user.md` | aLOG summary, first volunteer prompt |
 | `alog_legacy_system.md`, `alog_legacy_user.md` | aLOG summary, original prompt |
-| `talk_system.md`, `talk_user.md` | Talk forum summary |
+| `talk_system.md`, `talk_user.md` | Talk forum summary for the science team (v1) |
 
 `GRAVITYBOT_ALOG_PROMPT` in the `.env` file picks the aLOG prompt: `interface`, `volunteer` or `legacy`.
 
@@ -29,4 +29,5 @@ Each prompt has two parts:
 | `{{prior_data}}`, `{{current_data}}` | last week's and this week's entries |
 | `{{locklosses_per_day}}`, `{{lockloss_index}}`, `{{key_entries}}`, `{{environment_mentions}}` | lists built by `alog_index.py` |
 | `{{acronyms}}` | this week's acronyms, from `alog_acronyms.py` |
+| `{{tag_history}}`, `{{latest_upload}}`, `{{return_gap_days}}` | Talk only: the #tag history, the upload month of the newest subject, and the gap (90 days) after which a tag counts as returning, from `talk_history.py` |
 | `{{glitch_classes}}`, `{{glossary}}` | the background files above |
