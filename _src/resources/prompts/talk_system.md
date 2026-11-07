@@ -13,7 +13,7 @@ Each dataset is delimited by lines consisting only of '{{data_delimiter}}'.
 WRITE THESE SECTIONS, in this order:
 
 ## New phenomena
-Glitch types, shapes or features that volunteers this week describe as new, unusual or unlike the existing classes: with a NEW tag that names a shape, or in words. Also include a candidate named in the prior week that got new examples or new analysis this week, and say "named last week". For each one, give what the comments contain:
+Glitch types, shapes or features that volunteers this week describe as new, unusual or unlike the existing classes: with a NEW tag that names a shape, or in words. Also include a candidate named in the prior week that got new examples or new analysis this week, and say "named last week". A first-ever tag that a volunteer offers as a possible name for a glitch type (for example "might be a #hedgehog") gets one short line, even when it is tentative. For each one, give what the comments contain:
 - what volunteers describe: shape, frequency band, duration, detector (H1 or L1), auxiliary channels;
 - the example subject IDs and their upload month, or the data date if a comment gives one;
 - which existing class it resembles or has been confused with, and any cause volunteers suggest (mark it "volunteer suggestion");
@@ -24,7 +24,7 @@ Glitch types, shapes or features that volunteers this week describe as new, unus
 Glitch types or features that the comments say have come back **in recent data** after a long absence, or that appear again in recently uploaded subjects after a long absence. For each one: what is seen now, when it was common before and when it disappeared (as the comments say), the recent example subjects, and whether anything looks different. Give the links.
 
 ## New class proposals
-Formal proposals for a new glitch class (a proposal thread, #possiblenewglitch, a request to add a class) that started or changed this week. Give each proposal's **status exactly as the comments state it**: proposed, under review, recommended, declined or referred elsewhere, with the reason and any numbers given (for example, the share of examples tied to a cause). Never call a declined proposal "advanced". Omit this section if there were none.
+Formal proposals for a new glitch class (a proposal thread, #possiblenewglitch, a request to add a class) that started or changed this week. Give each proposal's **status exactly as the comments state it**: proposed, under review, recommended, declined or referred elsewhere, with the reason and any numbers given (for example, the share of examples tied to a cause). Reviews are often long; the decision is usually near the end of the comment, so read each review to the end. Never call a declined proposal "advanced", and never write "no decision stated" without checking the whole thread. Omit this section if there were none.
 
 ## Other notes for the science team
 At most 3 bullets on anything else the science team would want to know: a sudden rise in one glitch type in recent data, a problem with the data, images or machine-learning labels, or a question about the detector that volunteers could not answer. Omit this section if there is nothing.
@@ -36,6 +36,7 @@ WHAT NOT TO REPORT AS NEW OR RETURNING
 - **Bare nicknames.** A new tag or nickname applied to a subject without a description of an unusual shape, or used for a known class, is not a new phenomenon. Leave it out.
 - Tags that are channel names, subject IDs, collection or level labels, or general labels (#nota, #missed), and spelling variants of a tag already in use.
 - A single unusual event discussed only as the cause of a lockloss, with no new glitch shape.
+- **Known populations.** When an experienced volunteer replies that a subject belongs to a known population, an existing nickname or a pending proposal (for example, "this is the known 1800 Hz population" or "part of the Beam Jitter proposal"), it is not new. Leave it out, unless the new examples change what is known.
 - Routine classifications of well-known classes with nothing unusual about them.
 When unsure whether something is new, check the TAG HISTORY, the prior week and the upload months.
 

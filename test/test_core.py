@@ -106,6 +106,14 @@ class TestPromptTemplates:
         for user_prompt, sys_prompt in built:
             assert '{{' not in user_prompt and '{{' not in sys_prompt
 
+    def test_talk_links_fixed(self):
+        """A Talk link with the right comment number but a wrong path is corrected."""
+        import talk_history
+
+        d = pd.DataFrame({'comment_id': [11], 'url': [f'{talk_history.TALK_URL}/1/3?comment=11']})
+        out, n = talk_history.fix_links(f'see {talk_history.TALK_URL}/9/9?comment=11', d)
+        assert n == 1 and out.endswith('/1/3?comment=11')
+
     def test_missing_value_raises(self, tmp_path, monkeypatch):
         """A placeholder with no value raises KeyError instead of sending it to the model."""
         import prompts

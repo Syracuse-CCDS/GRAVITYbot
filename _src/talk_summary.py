@@ -198,6 +198,11 @@ def main():
         logger.error("Talk summary generation returned no text (raise GRAVITYBOT_LLM_MAX_TOKENS for reasoning models)")
         return
 
+    # Correct comment links whose comment number is in the input but whose path is wrong
+    summary, fixed = talk_history.fix_links(summary.strip() + "\n", pd.concat([prior_data, current_data]))
+    if fixed:
+        logger.info(f"Fixed {fixed} Talk comment link(s)")
+
     # Save debug copy (overwritten each run, not for reloading)
     debug_path = config.OUTPUT_FOLDER_PATH / "last_talk_summary.md"
     debug_path.write_text(summary, encoding='utf-8')

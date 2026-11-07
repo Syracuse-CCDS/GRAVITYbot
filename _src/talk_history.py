@@ -15,7 +15,6 @@ import pandas as pd
 
 TALK_URL = "https://www.zooniverse.org/projects/zooniverse/gravity-spy/talk"
 RETURN_GAP_DAYS = 90                 # a tag unused for this long counts as "returning"
-MAX_COMMENT_CHARS = 1500             # very long comments are cut
 TAG = re.compile(r"#([A-Za-z][\w-]+)")
 SUBJECT_ID = re.compile(r"(?:^Subject |/subjects/)(\d{6,})")
 
@@ -104,16 +103,31 @@ def tag_history(df, current, start, lookup):
 
 
 def format_comments(d, lookup, labels):
-    """One block per comment (cut at MAX_COMMENT_CHARS), with the estimated upload month of each subject
+    """One block per comment, with the full text and the estimated upload month of each subject
     it is about. Commenters get anonymous labels (V1, V2, ...) so volunteers can be counted without names."""
     out = []
     for r in d.itertuples():
         who = labels.setdefault(r.comment_user_id, f"V{len(labels) + 1}")
         body = re.sub(r"\s+", " ", r.comment_body).strip()
-        if len(body) > MAX_COMMENT_CHARS:
-            body = body[:MAX_COMMENT_CHARS] + " [...]"
         subs = subjects_in(r.discussion_title + " " + r.comment_body)
         dates = [f"{s}: uploaded by about {lookup(s):%Y-%m}" for s in subs if lookup(s) is not None]
         note = f"\n(subject upload estimate: {'; '.join(dates)})" if dates else ""
         out.append(f"[{r.timestamp:%Y-%m-%d}] {who} | {r.board_title} | {r.discussion_title} | {r.url}{note}\n{body}")
     return "\n\n".join(out)
+
+
+def fix_links(summary, d):
+    """Correct comment links whose comment number exists in the input but whose path is wrong.
+    Returns the corrected summary and the number of links fixed."""
+    url = {int(c): u for c, u in zip(d.comment_id, d.url)}
+    n = 0
+
+    def repl(m):
+        nonlocal n
+        cid = int(m.group(2))
+        if cid in url and m.group(0) != url[cid]:
+            n += 1
+            return url[cid]
+        return m.group(0)
+    out = re.sub(r"https://www\.zooniverse\.org/projects/zooniverse/gravity-spy/talk/(\d+/\d+)\?comment=(\d+)", repl, summary)
+    return out, n
