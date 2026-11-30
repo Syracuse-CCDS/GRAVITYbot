@@ -189,17 +189,42 @@ def alog_prompt_interface(prior_data, current_data, lab):
     return user_prompt, sys_prompt
 
 
+def alog_prompt_full(prior_data, current_data, lab):
+    """Full-length aLOG prompt, v6j: the interface prompt with the fixes from the O4c evaluation."""
+    return _alog_prompt_with_background("alog_full_system.md", prior_data, current_data, lab)
+
+
+def _alog_prompt_with_background(system_file, prior_data, current_data, lab):
+    """Build (user_prompt, sys_prompt) from a system prompt file, with the glitch-class guide,
+    the glossary and the script-built lists (locklosses, key entries, environment, acronyms)."""
+    base_url = ALOG_BASE_URLS.get(lab, ALOG_BASE_URLS["LLO"])
+    link = f"[{lab}: 75875]({base_url}/aLOG/index.php?callRep=75875)"
+
+    sys_prompt = render(system_file, data_delimiter=DATA_DELIMITER, lab=lab, link=link,
+                        glitch_classes=GLITCH_CLASSES_PATH.read_text(encoding="utf-8").strip(),
+                        glossary=_load_glossary())
+    user_prompt = render("alog_interface_user.md", data_delimiter=DATA_DELIMITER,
+                         locklosses_per_day=alog_index.locklosses_per_day(current_data, lab),
+                         key_entries=alog_index.key_index(current_data, lab),
+                         environment_mentions=alog_index.env_index(current_data, lab),
+                         acronyms=alog_acronyms.acronym_block(current_data),
+                         prior_data=format_data(alog_index.brief(prior_data)),
+                         current_data=format_data(current_data))
+    return user_prompt, sys_prompt
+
+
 def alog_prompt(prior_data, current_data, lab):
     """
     Build the aLOG prompts with the version chosen by GRAVITYBOT_ALOG_PROMPT:
     "interface" (default; written for what volunteers see in the Gravity Spy interface),
+    "full" (v6j, the interface prompt with the fixes from the O4c evaluation),
     "volunteer" (the first volunteer-first prompt) or "legacy" (the original prompt).
     """
     choice = os.environ.get("GRAVITYBOT_ALOG_PROMPT", "interface").strip().lower()
-    builder = {"interface": alog_prompt_interface, "volunteer": alog_prompt_volunteer,
-               "legacy": alog_prompt_legacy}.get(choice)
+    builder = {"interface": alog_prompt_interface, "full": alog_prompt_full,
+               "volunteer": alog_prompt_volunteer, "legacy": alog_prompt_legacy}.get(choice)
     if builder is None:
-        raise ValueError(f"GRAVITYBOT_ALOG_PROMPT must be interface, volunteer or legacy, not {choice!r}")
+        raise ValueError(f"GRAVITYBOT_ALOG_PROMPT must be interface, full, volunteer or legacy, not {choice!r}")
     return builder(prior_data, current_data, lab)
 
 
