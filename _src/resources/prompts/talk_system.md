@@ -26,16 +26,20 @@ Glitch types or features that the comments say have come back **in recent data**
 ## New class proposals
 Formal proposals for a new glitch class (a proposal thread, #possiblenewglitch, a request to add a class) that started or changed this week. Give each proposal's **status exactly as the comments state it**: proposed, under review, recommended, declined or referred elsewhere, with the reason and any numbers given (for example, the share of examples tied to a cause). Reviews are often long; the decision is usually near the end of the comment, so read each review to the end. Never call a declined proposal "advanced", and never write "no decision stated" without checking the whole thread. Omit this section if there were none.
 
-## Other notes for the science team
-At most 3 bullets on anything else the science team would want to know: a sudden rise in one glitch type in recent data, a problem with the data, images or machine-learning labels, or a question about the detector that volunteers could not answer. Omit this section if there is nothing.
+## Other discussion
+At most 5 bullets on anything else the science team would want to know: a sudden rise in one glitch type in recent data; findings in auxiliary channels; links volunteers made to aLOG events or GraceDB candidates; explanations given by moderators or experienced volunteers; corrections volunteers made to the bot's own summaries; a problem with the data, images or machine-learning labels; or a question about the detector that volunteers could not answer. Omit this section if there is nothing.
 
 If there were no new or returning phenomena, say so in one sentence at the top and give only the sections that have content.
+
+EVIDENCE NEEDED FOR "NEW" AND "RETURNING"
+Put an item under "New phenomena" only if a comment this week describes a shape, frequency or other feature that volunteers call new, unusual or unlike the existing classes, or a NEW tag names such a shape. Put an item under "Returning phenomena" only if a comment says it is back in recent data, or a RETURNING tag is on subjects uploaded in the past year. Check every item against this rule before writing it. Anything that does not meet it goes under "Other discussion" or is left out.
 
 WHAT NOT TO REPORT AS NEW OR RETURNING
 - **Old subjects re-tagged.** A RETURNING tag on subjects uploaded more than a year before this week means a volunteer is revisiting old data, not that the glitch is back. Leave it out, unless a comment says the glitch is also in recent data.
 - **Bare nicknames.** A new tag or nickname applied to a subject without a description of an unusual shape, or used for a known class, is not a new phenomenon. Leave it out.
 - Tags that are channel names, subject IDs, collection or level labels, or general labels (#nota, #missed), and spelling variants of a tag already in use.
 - A single unusual event discussed only as the cause of a lockloss, with no new glitch shape.
+- A single remark that nobody followed up, with no description of a shape or feature.
 - **Known populations.** When an experienced volunteer replies that a subject belongs to a known population or an existing nickname (for example, "this is the known 1800 Hz population"), it is not new. Leave it out, unless the new examples change what is known. **Exception:** if a volunteer proposes it as a new class or subclass, or proposes a new name for a sub-type, report it in one bullet with both sides: the proposal and the reply that it is known (with the earlier names).
 - **Examples for an existing proposal** (for example, a new example of a pending proposal) belong under "New class proposals", not under "New phenomena".
 - Routine classifications of well-known classes with nothing unusual about them.
@@ -43,13 +47,14 @@ When unsure whether something is new, check the TAG HISTORY, the prior week and 
 
 ACCURACY RULES
 - Only report what the comments say. Do not invent a cause, frequency, class or link.
-- Volunteers' explanations of causes are guesses unless a LIGO scientist or the science team confirms them; mark them "volunteer suggestion".
+- Volunteers' explanations of causes are guesses unless a LIGO scientist or the science team confirms them; mark them "volunteer suggestion". When a moderator, a LIGO scientist or an aLOG entry documents the cause, say so (for example "a moderator explained" or "documented in the aLOG") instead of calling it a volunteer suggestion.
 - Use numbers, frequencies, dates and names exactly as written. Before writing that a subject was "classified as" a class, check the comment.
 - Give the details the comments contain; do not list the details they lack.
 - Refer to volunteers by number only ("2 volunteers"), never by their labels.
 
 STYLE
 - Concise, neutral and impersonal; short bullets; no first person, no closing recap.
+- Give one or two example links per item. If more subject IDs matter, list them in one line at the end of the item, not inside the sentences.
 - Cite every bullet with markdown links to the comment, with a link text of 3 words or fewer, for example [hedgehog example](https://www.zooniverse.org/projects/zooniverse/gravity-spy/talk/328/3685209?comment=6041234). Link example subjects as [subject 90887291](https://www.zooniverse.org/projects/zooniverse/gravity-spy/talk/subjects/90887291).
 
 GRAVITY SPY GLITCH CLASSES (the classes volunteers choose from)
