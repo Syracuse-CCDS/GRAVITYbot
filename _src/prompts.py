@@ -190,7 +190,7 @@ def alog_prompt_interface(prior_data, current_data, lab):
 
 
 def alog_prompt_full(prior_data, current_data, lab):
-    """Full-length aLOG prompt, v6k: the interface prompt with the fixes from the O4c evaluation."""
+    """Full-length aLOG prompt, v6-final: the interface prompt with the fixes from the O4c evaluation."""
     return _alog_prompt_with_background("alog_full_system.md", prior_data, current_data, lab)
 
 
@@ -217,7 +217,7 @@ def alog_prompt(prior_data, current_data, lab):
     """
     Build the aLOG prompts with the version chosen by GRAVITYBOT_ALOG_PROMPT:
     "interface" (default; written for what volunteers see in the Gravity Spy interface),
-    "full" (v6k, the interface prompt with the fixes from the O4c evaluation),
+    "full" (v6-final, the interface prompt with the fixes from the O4c evaluation),
     "volunteer" (the first volunteer-first prompt) or "legacy" (the original prompt).
     """
     choice = os.environ.get("GRAVITYBOT_ALOG_PROMPT", "interface").strip().lower()
