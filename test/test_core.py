@@ -101,7 +101,7 @@ class TestPromptTemplates:
         current = talk[talk.timestamp >= start]
         built = [prompts.talk_prompt(talk, talk[talk.timestamp < start], current, start)]
         assert '#wiggle' in built[0][0] and 'NEW' in built[0][0]
-        for name in ('interface', 'full', 'volunteer', 'legacy'):
+        for name in ('interface', 'full', 'plain', 'volunteer', 'legacy'):
             built.append(getattr(prompts, f'alog_prompt_{name}')(df, df, 'LHO'))
         for user_prompt, sys_prompt in built:
             assert '{{' not in user_prompt and '{{' not in sys_prompt

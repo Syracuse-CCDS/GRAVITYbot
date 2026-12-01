@@ -12,6 +12,7 @@ Purpose:
         - talk_prompt(): Summarizes Zooniverse Talk forum discussions for the LIGO science team (v7)
         - alog_prompt(): picks the aLOG prompt set by GRAVITYBOT_ALOG_PROMPT
         - alog_prompt_interface(): written for what volunteers see in the Gravity Spy interface (default)
+        - alog_prompt_plain(): short, plain summary for volunteers
         - alog_prompt_volunteer(): the first volunteer-first prompt
         - alog_prompt_legacy(): The original aLOG prompt, kept for comparison
 
@@ -194,6 +195,11 @@ def alog_prompt_full(prior_data, current_data, lab):
     return _alog_prompt_with_background("alog_full_system.md", prior_data, current_data, lab)
 
 
+def alog_prompt_plain(prior_data, current_data, lab):
+    """Plain aLOG prompt for Gravity Spy volunteers: short, almost no jargon, three sections."""
+    return _alog_prompt_with_background("alog_plain_system.md", prior_data, current_data, lab)
+
+
 def _alog_prompt_with_background(system_file, prior_data, current_data, lab):
     """Build (user_prompt, sys_prompt) from a system prompt file, with the glitch-class guide,
     the glossary and the script-built lists (locklosses, key entries, environment, acronyms)."""
@@ -218,13 +224,14 @@ def alog_prompt(prior_data, current_data, lab):
     Build the aLOG prompts with the version chosen by GRAVITYBOT_ALOG_PROMPT:
     "interface" (default; written for what volunteers see in the Gravity Spy interface),
     "full" (v6-final, the interface prompt with the fixes from the O4c evaluation),
+    "plain" (short and plain, for volunteers),
     "volunteer" (the first volunteer-first prompt) or "legacy" (the original prompt).
     """
     choice = os.environ.get("GRAVITYBOT_ALOG_PROMPT", "interface").strip().lower()
-    builder = {"interface": alog_prompt_interface, "full": alog_prompt_full,
+    builder = {"interface": alog_prompt_interface, "full": alog_prompt_full, "plain": alog_prompt_plain,
                "volunteer": alog_prompt_volunteer, "legacy": alog_prompt_legacy}.get(choice)
     if builder is None:
-        raise ValueError(f"GRAVITYBOT_ALOG_PROMPT must be interface, full, volunteer or legacy, not {choice!r}")
+        raise ValueError(f"GRAVITYBOT_ALOG_PROMPT must be interface, full, plain, volunteer or legacy, not {choice!r}")
     return builder(prior_data, current_data, lab)
 
 
