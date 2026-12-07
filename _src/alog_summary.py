@@ -2,7 +2,7 @@
 GRAVITYbot - aLOG Summary Script
 --------------------------------
 Fetches LIGO aLOG data, generates LLM summaries comparing two consecutive
-5-day periods for each observatory (LHO/LLO), and posts to Zooniverse Talk.
+7-day periods (weeks) for each observatory (LHO/LLO), and posts to Zooniverse Talk.
 
 Author: Alexander O. Smith (2024-present)
 Maintainer: Alexander O. Smith <aosmith@syr.edu>
@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 import alog_feed
 import config
+import emails
 import llm_client
 import prompts
 import utils
@@ -42,7 +43,7 @@ logger = logging.getLogger(__name__)
 # ---------------------
 # Constants
 # ---------------------
-PERIOD_DAYS = 5
+PERIOD_DAYS = 7  # one week, as in the O4c evaluation of the prompts
 GAP_DAYS = 1  # prior period ends the day before the current one starts (periods are contiguous)
 
 RSS_URLS = {
@@ -337,6 +338,12 @@ def main(reference_date):
         if config.DRY_RUN:
             logger.info(f"DRY RUN: Skipping Zooniverse post for {lab}")
             logger.info(f"{lab} summary preview ({len(summary)} chars):\n{summary[:500]}...")
+        elif config.TRIAL_MODE:
+            logger.info(f"TRIAL MODE: emailing the {lab} summary to {config.SMTP_TO} instead of posting it")
+            try:
+                emails.send_alog_summary_email(date_ranges["current_period_end"], summary, lab)
+            except Exception as e:
+                logger.warning(f"Email for {lab} failed: {e}")
         else:
             try:
                 zooniverse.post_alog_summary(

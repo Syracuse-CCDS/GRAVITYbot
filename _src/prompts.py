@@ -11,10 +11,8 @@ Purpose:
 
         - talk_prompt(): Summarizes Zooniverse Talk forum discussions for the LIGO science team (v7)
         - alog_prompt(): picks the aLOG prompt set by GRAVITYBOT_ALOG_PROMPT
-        - alog_prompt_interface(): written for what volunteers see in the Gravity Spy interface (default)
-        - alog_prompt_plain(): short, plain summary for volunteers
-        - alog_prompt_volunteer(): the first volunteer-first prompt
-        - alog_prompt_legacy(): The original aLOG prompt, kept for comparison
+        - alog_prompt_plain(): short, plain summary for volunteers (default)
+        - alog_prompt_full(): full-length summary, v6-final (backup)
 
     The prompt texts are Markdown files in resources/prompts/, so they can be edited
     without changing code. {{name}} marks where the code fills in a value.
@@ -114,90 +112,14 @@ def talk_prompt(all_data, prior_data, current_data, current_start):
     return user_prompt, sys_prompt
 
 
-def alog_prompt_legacy(prior_data, current_data, lab):
-    """
-    Original aLOG prompt, kept for comparison. alog_prompt() below replaces it.
-
-    Args:
-        prior_data (pandas.DataFrame): aLOG entries from the prior 5-day period.
-        current_data (pandas.DataFrame): aLOG entries from the current 5-day period.
-        lab (str): Lab identifier ("LHO" or "LLO") used in prompt context.
-
-    Returns:
-        tuple: (user_prompt, sys_prompt) for the LLM.
-    """
-    template_call_rep = "75875"
-    base_url = ALOG_BASE_URLS.get(lab, ALOG_BASE_URLS["LLO"])
-
-    user_prompt = render("alog_legacy_user.md", data_delimiter=DATA_DELIMITER,
-                         prior_data=format_data(prior_data), current_data=format_data(current_data))
-    sys_prompt = render("alog_legacy_system.md", data_delimiter=DATA_DELIMITER, lab=lab,
-                        template_call_rep=template_call_rep,
-                        template_link_text=f"{lab}: {template_call_rep}",
-                        template_link_url=f"{base_url}/aLOG/index.php?callRep={template_call_rep}")
-    return user_prompt, sys_prompt
-
-
-def alog_prompt_volunteer(prior_data, current_data, lab):
-    """
-    Volunteer-first prompt, version 1 (kept for comparison; alog_prompt_interface replaces it).
-    Constructs prompts for summarizing LIGO aLOG posts for Gravity Spy volunteers.
-
-    The summary reports what a volunteer needs to interpret glitches, in a fixed
-    order (detector status, locklosses, glitches and noise, environment, tests and
-    injections, the DetChar report, changes that may change the noise), with a
-    short plain explanation per important item. Script-built indexes
-    (alog_index.py) give the model complete lists of locklosses, key entries and
-    environment mentions to verify.
-
-    Args:
-        prior_data (pandas.DataFrame): prior-period entries (posted_utc, comment_url, comment_title, comment).
-        current_data (pandas.DataFrame): current-period entries, same columns.
-        lab (str): Lab identifier ("LHO" or "LLO").
-
-    Returns:
-        tuple: (user_prompt, sys_prompt) for the LLM.
-    """
-    base_url = ALOG_BASE_URLS.get(lab, ALOG_BASE_URLS["LLO"])
-    link = f"[{lab}: 75875]({base_url}/aLOG/index.php?callRep=75875)"
-
-    sys_prompt = render("alog_volunteer_system.md", data_delimiter=DATA_DELIMITER, lab=lab,
-                        link=link, glossary=_load_glossary())
-    user_prompt = render("alog_volunteer_user.md", data_delimiter=DATA_DELIMITER,
-                         lockloss_index=alog_index.lockloss_index(current_data, lab),
-                         key_entries=alog_index.key_index(current_data, lab),
-                         environment_mentions=alog_index.env_index(current_data, lab),
-                         prior_data=format_data(alog_index.brief(prior_data)),
-                         current_data=format_data(current_data))
-    return user_prompt, sys_prompt
-
-
-def alog_prompt_interface(prior_data, current_data, lab):
-    """Build (user_prompt, sys_prompt). Data frames carry posted_utc, comment_url, comment_title, comment."""
-    base_url = ALOG_BASE_URLS.get(lab, ALOG_BASE_URLS["LLO"])
-    link = f"[{lab}: 75875]({base_url}/aLOG/index.php?callRep=75875)"
-
-    sys_prompt = render("alog_interface_system.md", data_delimiter=DATA_DELIMITER, lab=lab, link=link,
-                        glitch_classes=GLITCH_CLASSES_PATH.read_text(encoding="utf-8").strip(),
-                        glossary=_load_glossary())
-    user_prompt = render("alog_interface_user.md", data_delimiter=DATA_DELIMITER,
-                         locklosses_per_day=alog_index.locklosses_per_day(current_data, lab),
-                         key_entries=alog_index.key_index(current_data, lab),
-                         environment_mentions=alog_index.env_index(current_data, lab),
-                         acronyms=alog_acronyms.acronym_block(current_data),
-                         prior_data=format_data(alog_index.brief(prior_data)),
-                         current_data=format_data(current_data))
-    return user_prompt, sys_prompt
+def alog_prompt_plain(prior_data, current_data, lab):
+    """Plain aLOG prompt for Gravity Spy volunteers (the default): short, almost no jargon, three sections."""
+    return _alog_prompt_with_background("alog_plain_system.md", prior_data, current_data, lab)
 
 
 def alog_prompt_full(prior_data, current_data, lab):
-    """Full-length aLOG prompt, v6-final: the interface prompt with the fixes from the O4c evaluation."""
+    """Full-length aLOG prompt, v6-final (the backup): every section, for LIGO and DetChar readers."""
     return _alog_prompt_with_background("alog_full_system.md", prior_data, current_data, lab)
-
-
-def alog_prompt_plain(prior_data, current_data, lab):
-    """Plain aLOG prompt for Gravity Spy volunteers: short, almost no jargon, three sections."""
-    return _alog_prompt_with_background("alog_plain_system.md", prior_data, current_data, lab)
 
 
 def _alog_prompt_with_background(system_file, prior_data, current_data, lab):
@@ -209,7 +131,7 @@ def _alog_prompt_with_background(system_file, prior_data, current_data, lab):
     sys_prompt = render(system_file, data_delimiter=DATA_DELIMITER, lab=lab, link=link,
                         glitch_classes=GLITCH_CLASSES_PATH.read_text(encoding="utf-8").strip(),
                         glossary=_load_glossary())
-    user_prompt = render("alog_interface_user.md", data_delimiter=DATA_DELIMITER,
+    user_prompt = render("alog_user.md", data_delimiter=DATA_DELIMITER,
                          locklosses_per_day=alog_index.locklosses_per_day(current_data, lab),
                          key_entries=alog_index.key_index(current_data, lab),
                          environment_mentions=alog_index.env_index(current_data, lab),
@@ -222,23 +144,20 @@ def _alog_prompt_with_background(system_file, prior_data, current_data, lab):
 def alog_prompt(prior_data, current_data, lab):
     """
     Build the aLOG prompts with the version chosen by GRAVITYBOT_ALOG_PROMPT:
-    "interface" (default; written for what volunteers see in the Gravity Spy interface),
-    "full" (v6-final, the interface prompt with the fixes from the O4c evaluation),
-    "plain" (short and plain, for volunteers),
-    "volunteer" (the first volunteer-first prompt) or "legacy" (the original prompt).
+    "plain" (default; short and plain, for volunteers) or "full" (v6-final, the full-length backup).
     """
-    choice = os.environ.get("GRAVITYBOT_ALOG_PROMPT", "interface").strip().lower()
-    builder = {"interface": alog_prompt_interface, "full": alog_prompt_full, "plain": alog_prompt_plain,
-               "volunteer": alog_prompt_volunteer, "legacy": alog_prompt_legacy}.get(choice)
+    choice = os.environ.get("GRAVITYBOT_ALOG_PROMPT", "plain").strip().lower()
+    builder = {"plain": alog_prompt_plain, "full": alog_prompt_full}.get(choice)
     if builder is None:
-        raise ValueError(f"GRAVITYBOT_ALOG_PROMPT must be interface, full, plain, volunteer or legacy, not {choice!r}")
+        raise ValueError(f"GRAVITYBOT_ALOG_PROMPT must be plain or full, not {choice!r}")
     return builder(prior_data, current_data, lab)
 
 
 def alog_postprocess(summary, period=None):
     """Remove instruction text or closing filler the model sometimes adds, and fold stray "Status:" lines into the bullet above.
     Bare citations ([LHO:85709]) become links to the aLOG entry.
-    With period (e.g. "2025-07-12 to 2025-07-18"), the dates are added to the "Detector status this week" heading."""
+    With period (e.g. "2025-07-12 to 2025-07-18"), the dates are added to the first heading
+    ("This week in brief" in the plain summary, "Detector status this week" in the full-length one)."""
     import re
     out = []
     for line in summary.splitlines():
@@ -260,7 +179,8 @@ def alog_postprocess(summary, period=None):
     text = re.sub(r"(?<![\[\w/=])(LHO|LLO):\s?(\d{5,6})\b(?!\]|\))", _link, text)
     text = format_explanations(text)
     if period:
-        text = re.sub(r"^(#+\s*Detector status this week)\b[^\n]*$", lambda m: f"{m.group(1)} ({period})", text, flags=re.M)
+        text = re.sub(r"^(#+\s*(?:Detector status this week|This week in brief))\b[^\n]*$",
+                      lambda m: f"{m.group(1)} ({period})", text, count=1, flags=re.M)
     return text
 
 

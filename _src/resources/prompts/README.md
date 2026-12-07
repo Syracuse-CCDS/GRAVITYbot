@@ -7,14 +7,12 @@ Each prompt has two parts:
 
 | File | Used by |
 |---|---|
-| `alog_interface_system.md`, `alog_interface_user.md` | aLOG summary, interface prompt (the default) |
-| `alog_full_system.md` (with `alog_interface_user.md`) | aLOG summary, full-length v6-final prompt |
-| `alog_plain_system.md` (with `alog_interface_user.md`) | aLOG summary, plain version for volunteers |
-| `alog_volunteer_system.md`, `alog_volunteer_user.md` | aLOG summary, first volunteer prompt |
-| `alog_legacy_system.md`, `alog_legacy_user.md` | aLOG summary, original prompt |
+| `alog_plain_system.md` | aLOG summary, plain version for volunteers (the default) |
+| `alog_full_system.md` | aLOG summary, full-length v6-final version (the backup) |
+| `alog_user.md` | aLOG summary, user prompt shared by both versions |
 | `talk_system.md`, `talk_user.md` | Talk forum summary for the science team (v7) |
 
-`GRAVITYBOT_ALOG_PROMPT` in the `.env` file picks the aLOG prompt: `interface`, `full`, `plain`, `volunteer` or `legacy`.
+`GRAVITYBOT_ALOG_PROMPT` in the `.env` file picks the aLOG prompt: `plain` (default) or `full`.
 
 ## Background files (one folder up, in `resources/`)
 - `glitch_classes.md`: the Gravity Spy glitch classes and what each looks like. It is inserted at `{{glitch_classes}}`.

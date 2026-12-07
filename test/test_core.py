@@ -101,7 +101,7 @@ class TestPromptTemplates:
         current = talk[talk.timestamp >= start]
         built = [prompts.talk_prompt(talk, talk[talk.timestamp < start], current, start)]
         assert '#wiggle' in built[0][0] and 'NEW' in built[0][0]
-        for name in ('interface', 'full', 'plain', 'volunteer', 'legacy'):
+        for name in ('plain', 'full'):
             built.append(getattr(prompts, f'alog_prompt_{name}')(df, df, 'LHO'))
         for user_prompt, sys_prompt in built:
             assert '{{' not in user_prompt and '{{' not in sys_prompt
@@ -172,13 +172,13 @@ class TestAlogDateRanges:
         ref_date = datetime.datetime(2025, 1, 27, tzinfo=pytz.UTC)
         ranges = get_date_ranges(ref_date)
         
-        # Current period: 5 days ending on ref_date
+        # Current period: 7 days ending on ref_date
         assert ranges['current_period_end'] == '2025-01-27'
-        assert ranges['current_period_start'] == '2025-01-23'
+        assert ranges['current_period_start'] == '2025-01-21'
         
-        # Prior period: 5 days with 1 day gap
-        assert ranges['prior_period_end'] == '2025-01-22'
-        assert ranges['prior_period_start'] == '2025-01-18'
+        # Prior period: the 7 days before it
+        assert ranges['prior_period_end'] == '2025-01-20'
+        assert ranges['prior_period_start'] == '2025-01-14'
 
 
 # ---------------------

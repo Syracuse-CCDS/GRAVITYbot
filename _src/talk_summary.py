@@ -219,11 +219,14 @@ def main():
         except Exception as e:
             logger.warning(f"Email failed: {e}")
         
-        logger.info("Posting to Zooniverse Talk...")
-        try:
-            zooniverse.post_talk_summary(current_day, summary)
-        except Exception as e:
-            logger.warning(f"Zooniverse post failed: {e}")
+        if config.TRIAL_MODE:
+            logger.info("TRIAL MODE: skipping the Zooniverse post")
+        else:
+            logger.info("Posting to Zooniverse Talk...")
+            try:
+                zooniverse.post_talk_summary(current_day, summary)
+            except Exception as e:
+                logger.warning(f"Zooniverse post failed: {e}")
 
     logger.info("------------------")
     logger.info("Talk summary complete")

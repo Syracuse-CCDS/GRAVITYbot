@@ -73,6 +73,8 @@ SMTP_TO=<recipient-email-or-comma-separated-list>
 
 # Runtime Options
 GRAVITYBOT_DRY_RUN=true  # Set to "false" for production
+GRAVITYBOT_TRIAL_MODE=false  # "true": email summaries to SMTP_TO only, post nothing to Talk
+GRAVITYBOT_ALOG_PROMPT=plain  # "plain" (default, short summary for volunteers) or "full" (v6-final, full-length backup)
 
 # Custom Paths (optional - defaults to _data/ and _output/ in project root)
 # GRAVITYBOT_DATA_FOLDER_PATH=/path/to/data
@@ -88,7 +90,10 @@ GRAVITYbot/
 │   ├── llm_client.py              # Azure OpenAI client abstraction
 │   ├── alog_feed.py               # aLOG RSS feed fetching
 │   ├── zooniverse.py              # Zooniverse Talk data fetching and posting
-│   ├── prompts.py                 # LLM prompt templates
+│   ├── prompts.py                 # Builds the prompts from the files in resources/prompts/
+│   ├── alog_index.py              # Script-built lists for the aLOG prompt (locklosses, key entries, environment)
+│   ├── alog_acronyms.py           # Acronym lookup for the aLOG prompt
+│   ├── talk_history.py            # Tag history and subject upload estimates for the Talk prompt
 │   ├── emails.py                  # Email sending
 │   ├── utils.py                   # Text cleaning utilities
 │   ├── run_all.py                 # Main entry point (runs both pipelines)
@@ -132,6 +137,18 @@ In dry run mode:
 
 This is useful for testing changes without affecting production systems or consuming API quotas.
 
+### Trial Mode
+
+To run live but send the summaries only to the team, set:
+
+```bash
+GRAVITYBOT_DRY_RUN=false
+GRAVITYBOT_TRIAL_MODE=true
+SMTP_TO=<the team's address, not the listserv>
+```
+
+In trial mode, data are fetched and summaries are generated as in production, and both the Talk and the aLOG summaries are emailed to `SMTP_TO`. Nothing is posted to Zooniverse Talk.
+
 ### Running the Project
 
 1. **Test Azure connectivity:**
@@ -160,7 +177,7 @@ See `docker_notes.txt` for Docker build/run commands and cron configuration.
 
 ### Customization
 
-Prompt templates are defined in `_src/prompts.py`. See that file for instructions on creating or modifying prompts.
+The prompt texts are Markdown files in `_src/resources/prompts/`; see the README there. `GRAVITYBOT_ALOG_PROMPT` picks the aLOG prompt: `plain` (default) or `full` (the full-length backup).
 
 LLM parameters can be adjusted via environment variables (`GRAVITYBOT_LLM_TEMPERATURE`, `GRAVITYBOT_LLM_MAX_TOKENS`) or passed as arguments to `llm_client.generate()`.
 
