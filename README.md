@@ -189,7 +189,11 @@ For issues or questions, contact the active Gravity Spy lab members or the maint
 
 ## Authors
 
-Initial development by Alexander O. Smith as part of employment for Gravity Spy. Questions can be directed to aosmith@syr.edu or active Gravity Spy lab members.
+Initial development by Alexander O. Smith as part of employment for Gravity Spy.
+
+Volunteer aLOG and science-team Talk summaries by Naim Bin Hasan as part of research for Gravity Spy.
+
+Questions can be directed to active Gravity Spy lab members.
 
 ## License
 
