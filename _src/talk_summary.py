@@ -23,7 +23,7 @@ import config
 import emails
 import llm_client
 import prompts
-import utils
+import talk_history
 import zooniverse
 
 # ---------------------
@@ -83,50 +83,40 @@ def get_date_ranges(df=None):
 
 def load_talk_data(file_path):
     """
-    Load and preprocess Talk forum data.
-    
+    Load the Talk export and prepare it for the summary (talk_history.prepare).
+
     Args:
         file_path: Path to the Talk export CSV
-        
+
     Returns:
-        DataFrame with timestamp, comment, and comment_url columns
+        DataFrame of every comment, with timestamp, url (link to the exact comment) and tags
     """
-    talk_url = 'https://www.zooniverse.org/projects/zooniverse/gravity-spy/talk/'
-    
     df = pd.read_csv(file_path, encoding='utf8')
-    
+
     # Filter out GRAVITYbot's board and user to prevent circular summaries
     df = df[~df.board_id.isin(EXCLUDED_BOARD_IDS)]
     df = df[~df.comment_user_id.isin(EXCLUDED_USER_IDS)]
-    
-    return pd.DataFrame({
-        'timestamp': pd.to_datetime(df['comment_created_at'], utc=True, format='mixed'),
-        'comment': df['comment_body'].fillna('').apply(utils.clean_talk_text),
-        'comment_url': df.apply(
-            lambda row: f"{talk_url}{row['board_id']}/{row['discussion_id']}", 
-            axis=1
-        ),
-    })
+
+    return talk_history.prepare(df)
 
 
 def filter_by_date_range(df, start_date, end_date):
     """
     Filter DataFrame to a date range.
-    
+
     Args:
         df: DataFrame with 'timestamp' column
         start_date: Start date string (YYYY-MM-DD)
-        end_date: End date string (YYYY-MM-DD)
-        
+        end_date: End date string (YYYY-MM-DD), inclusive
+
     Returns:
-        Filtered DataFrame with comment and comment_url columns
+        Filtered DataFrame
     """
     start_dt = pytz.UTC.localize(datetime.strptime(start_date, '%Y-%m-%d'))
-    end_dt = pytz.UTC.localize(datetime.strptime(end_date, '%Y-%m-%d'))
-    
-    filtered = df[(df['timestamp'] >= start_dt) & (df['timestamp'] <= end_dt)]
-    
-    return filtered[['comment', 'comment_url']]
+    # end_date is inclusive: keep everything before midnight at the start of the following day
+    end_dt = pytz.UTC.localize(datetime.strptime(end_date, '%Y-%m-%d')) + timedelta(days=1)
+
+    return df[(df['timestamp'] >= start_dt) & (df['timestamp'] < end_dt)]
 
 
 def main():
@@ -178,7 +168,8 @@ def main():
     logger.info(f"Talk: {len(prior_data)} prior records, {len(current_data)} current records")
 
     # Build prompts (always, so debug log is available even when we bail)
-    user_prompt, system_prompt = prompts.talk_prompt(prior_data, current_data)
+    current_start = pytz.UTC.localize(datetime.strptime(date_ranges['current_start'], '%Y-%m-%d'))
+    user_prompt, system_prompt = prompts.talk_prompt(talk_data, prior_data, current_data, current_start)
 
     # Save prompt debug log regardless of whether we proceed
     prompt_debug_path = config.OUTPUT_FOLDER_PATH / "last_talk_prompt.md"
@@ -203,6 +194,14 @@ def main():
     except llm_client.LLMError as e:
         logger.error(f"LLM generation failed: {e}")
         return
+    if not summary or not summary.strip():
+        logger.error("Talk summary generation returned no text (raise GRAVITYBOT_LLM_MAX_TOKENS for reasoning models)")
+        return
+
+    # Correct comment links whose comment number is in the input but whose path is wrong
+    summary, fixed = talk_history.fix_links(summary.strip() + "\n", pd.concat([prior_data, current_data]))
+    if fixed:
+        logger.info(f"Fixed {fixed} Talk comment link(s)")
 
     # Save debug copy (overwritten each run, not for reloading)
     debug_path = config.OUTPUT_FOLDER_PATH / "last_talk_summary.md"
@@ -220,11 +219,14 @@ def main():
         except Exception as e:
             logger.warning(f"Email failed: {e}")
         
-        logger.info("Posting to Zooniverse Talk...")
-        try:
-            zooniverse.post_talk_summary(current_day, summary)
-        except Exception as e:
-            logger.warning(f"Zooniverse post failed: {e}")
+        if config.TRIAL_MODE:
+            logger.info("TRIAL MODE: skipping the Zooniverse post")
+        else:
+            logger.info("Posting to Zooniverse Talk...")
+            try:
+                zooniverse.post_talk_summary(current_day, summary)
+            except Exception as e:
+                logger.warning(f"Zooniverse post failed: {e}")
 
     logger.info("------------------")
     logger.info("Talk summary complete")

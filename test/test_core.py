@@ -81,6 +81,50 @@ class TestAlogPromptUrls:
         assert 'ligo-la.caltech.edu' in sys_prompt
 
 
+class TestPromptTemplates:
+    """Tests for prompts.render() and the Markdown prompt files."""
+
+    def test_every_placeholder_filled(self):
+        """No {{name}} placeholder is left in any built prompt."""
+        import prompts
+
+        import talk_history
+
+        df = pd.DataFrame({'comment': ['test']})
+        talk = talk_history.prepare(pd.DataFrame({
+            'board_id': [1, 1], 'board_title': ['Notes', 'Notes'], 'discussion_id': [2, 3],
+            'discussion_title': ['Subject 90000001', 'Subject 90000002'], 'comment_id': [10, 11],
+            'comment_body': ['Old #blip', 'New #wiggle on subject 90000002'], 'comment_user_id': [5, 6],
+            'comment_created_at': ['2024-01-01T00:00:00Z', '2025-06-03T00:00:00Z'],
+        }))
+        start = pd.Timestamp('2025-06-01', tz='UTC')
+        current = talk[talk.timestamp >= start]
+        built = [prompts.talk_prompt(talk, talk[talk.timestamp < start], current, start)]
+        assert '#wiggle' in built[0][0] and 'NEW' in built[0][0]
+        for name in ('plain', 'full'):
+            built.append(getattr(prompts, f'alog_prompt_{name}')(df, df, 'LHO'))
+        for user_prompt, sys_prompt in built:
+            assert '{{' not in user_prompt and '{{' not in sys_prompt
+
+    def test_talk_links_fixed(self):
+        """A Talk link with the right comment number but a wrong path is corrected."""
+        import talk_history
+
+        d = pd.DataFrame({'comment_id': [11], 'url': [f'{talk_history.TALK_URL}/1/3?comment=11']})
+        out, n = talk_history.fix_links(f'see {talk_history.TALK_URL}/9/9?comment=11', d)
+        assert n == 1 and out.endswith('/1/3?comment=11')
+
+    def test_missing_value_raises(self, tmp_path, monkeypatch):
+        """A placeholder with no value raises KeyError instead of sending it to the model."""
+        import prompts
+
+        (tmp_path / 'x.md').write_text('Hello {{lab}} and {{typo}}')
+        monkeypatch.setattr(prompts, 'PROMPTS_DIR', tmp_path)
+
+        with pytest.raises(KeyError, match='typo'):
+            prompts.render('x.md', lab='LHO')
+
+
 # ---------------------
 # Date range tests
 # ---------------------
@@ -128,13 +172,13 @@ class TestAlogDateRanges:
         ref_date = datetime.datetime(2025, 1, 27, tzinfo=pytz.UTC)
         ranges = get_date_ranges(ref_date)
         
-        # Current period: 5 days ending on ref_date
+        # Current period: 7 days ending on ref_date
         assert ranges['current_period_end'] == '2025-01-27'
-        assert ranges['current_period_start'] == '2025-01-23'
+        assert ranges['current_period_start'] == '2025-01-21'
         
-        # Prior period: 5 days with 1 day gap
-        assert ranges['prior_period_end'] == '2025-01-22'
-        assert ranges['prior_period_start'] == '2025-01-18'
+        # Prior period: the 7 days before it
+        assert ranges['prior_period_end'] == '2025-01-20'
+        assert ranges['prior_period_start'] == '2025-01-14'
 
 
 # ---------------------
